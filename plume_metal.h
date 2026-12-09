@@ -457,6 +457,8 @@ namespace plume {
         ~MetalCommandList() override;
         void begin() override;
         void end() override;
+        void beginEvent(const std::string &name) override;
+        void endEvent() override;
         void endEncoder(bool clearDescs);
         void commit();
         void guaranteeRenderDescriptor(bool forClearColor);

@@ -25,7 +25,6 @@
 
 #ifndef NDEBUG
 #   define VULKAN_VALIDATION_LAYER_ENABLED
-#   define VULKAN_OBJECT_NAMES_ENABLED
 #endif
 
 // TODO:
@@ -49,9 +48,6 @@ namespace plume {
 
     static const std::unordered_set<std::string> RequiredInstanceExtensions = {
         VK_KHR_SURFACE_EXTENSION_NAME,
-#   ifdef VULKAN_OBJECT_NAMES_ENABLED
-        VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
-#   endif
 #   if defined(_WIN64)
         VK_KHR_WIN32_SURFACE_EXTENSION_NAME,
 #   elif defined(__ANDROID__)
@@ -66,6 +62,7 @@ namespace plume {
     };
 
     static const std::unordered_set<std::string> OptionalInstanceExtensions = {
+        VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
 #   if defined(__APPLE__)
         // Tells the system Vulkan loader to enumerate portability drivers, if supported.
         VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME,
@@ -796,8 +793,13 @@ namespace plume {
         }
     }
 
+    static bool debugUtilsLoaded = false;
+
     static void setObjectName(VkDevice device, VkObjectType objectType, uint64_t object, const std::string &name) {
-#   ifdef VULKAN_OBJECT_NAMES_ENABLED
+        if (!debugUtilsLoaded) {
+            return;
+        }
+
         VkDebugUtilsObjectNameInfoEXT nameInfo = {};
         nameInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT;
         nameInfo.objectType = objectType;
@@ -808,7 +810,6 @@ namespace plume {
             fprintf(stderr, "vkSetDebugUtilsObjectNameEXT failed with error code 0x%X.\n", res);
             return;
         }
-#   endif
     }
 
     static void fillSpecInfo(const RenderSpecConstant *specConstants, uint32_t specConstantsCount,
@@ -2846,6 +2847,25 @@ namespace plume {
         activeRaytracingPipelineLayout = nullptr;
     }
 
+    void VulkanCommandList::beginEvent(const std::string &name) {
+        if (!debugUtilsLoaded) {
+            return;
+        }
+
+        VkDebugUtilsLabelEXT label = {};
+        label.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT;
+        label.pLabelName = name.c_str();
+        vkCmdBeginDebugUtilsLabelEXT(vk, &label);
+    }
+
+    void VulkanCommandList::endEvent() {
+        if (!debugUtilsLoaded) {
+            return;
+        }
+
+        vkCmdEndDebugUtilsLabelEXT(vk);
+    }
+
     void VulkanCommandList::barriers(RenderBarrierStages stages, const RenderBufferBarrier *bufferBarriers, uint32_t bufferBarriersCount, const RenderTextureBarrier *textureBarriers, uint32_t textureBarriersCount) {
         assert((bufferBarriersCount == 0) || (bufferBarriers != nullptr));
         assert((textureBarriersCount == 0) || (textureBarriers != nullptr));
@@ -4671,6 +4691,8 @@ namespace plume {
         }
 
         volkLoadInstance(instance);
+
+        debugUtilsLoaded = supportedOptionalExtensions.find(VK_EXT_DEBUG_UTILS_EXTENSION_NAME) != supportedOptionalExtensions.end();
 
         // Fill capabilities.
         capabilities.shaderFormat = RenderShaderFormat::SPIRV;

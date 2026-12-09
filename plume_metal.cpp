@@ -2415,6 +2415,12 @@ namespace plume {
         }
     }
 
+    void MetalCommandList::beginEvent(const std::string &name) {
+    }
+
+    void MetalCommandList::endEvent() {
+    }
+
     void MetalCommandList::barriers(RenderBarrierStages stages, const RenderBufferBarrier *bufferBarriers, const uint32_t bufferBarriersCount, const RenderTextureBarrier *textureBarriers, const uint32_t textureBarriersCount) {
         assert(bufferBarriersCount == 0 || bufferBarriers != nullptr);
         assert(textureBarriersCount == 0 || textureBarriers != nullptr);

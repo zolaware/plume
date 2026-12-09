@@ -1913,6 +1913,14 @@ namespace plume {
         descriptorHeapsSet = false;
     }
     
+    void D3D12CommandList::beginEvent(const std::string &name) {
+        d3d->BeginEvent(1, name.c_str(), UINT(name.size() + 1));
+    }
+
+    void D3D12CommandList::endEvent() {
+        d3d->EndEvent();
+    }
+
     void D3D12CommandList::barriers(RenderBarrierStages stages, const RenderBufferBarrier *bufferBarriers, uint32_t bufferBarriersCount, const RenderTextureBarrier *textureBarriers, uint32_t textureBarriersCount) {
         thread_local std::vector<D3D12_RESOURCE_BARRIER> barrierVector;
         barrierVector.clear();

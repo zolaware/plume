@@ -115,6 +115,8 @@ namespace plume {
         virtual ~RenderCommandList() { }
         virtual void begin() = 0;
         virtual void end() = 0;
+        virtual void beginEvent(const std::string &name) = 0;
+        virtual void endEvent() = 0;
         virtual void barriers(RenderBarrierStages stages, const RenderBufferBarrier *bufferBarriers, uint32_t bufferBarriersCount, const RenderTextureBarrier *textureBarriers, uint32_t textureBarriersCount) = 0;
         virtual void dispatch(uint32_t threadGroupCountX, uint32_t threadGroupCountY, uint32_t threadGroupCountZ) = 0;
         virtual void traceRays(uint32_t width, uint32_t height, uint32_t depth, RenderBufferReference shaderBindingTable, const RenderShaderBindingGroupsInfo &shaderBindingGroupsInfo) = 0;
