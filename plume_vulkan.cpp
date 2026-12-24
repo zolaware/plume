@@ -140,6 +140,8 @@ namespace plume {
             return VK_FORMAT_R32G32_SFLOAT;
         case RenderFormat::R32G32_FLOAT:
             return VK_FORMAT_R32G32_SFLOAT;
+        case RenderFormat::R32G32_UINT:
+            return VK_FORMAT_R32G32_UINT;
         case RenderFormat::R8G8B8A8_TYPELESS:
             return VK_FORMAT_R8G8B8A8_UNORM;
         case RenderFormat::R8G8B8A8_UNORM:
